@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="linen">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sūtra Circle v2 — Family Connection OS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Fraunces:ital,opsz,SOFT,wght@0,9..144,100,400;0,9..144,100,500;0,9..144,100,600;0,9..144,100,700;1,9..144,100,400&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/static/styles.css" />
+  <link rel="stylesheet" href="/static/radio-theme.css" />
+</head>
+<body>
+  <div class="paper-grain" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- Top Masthead -->
+    <header class="masthead">
+      <div class="brand-lockup">
+        <div class="brand-emblem" aria-hidden="true">
+          <svg viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="22" cy="22" r="19" fill="var(--surface-biscuit)" stroke="var(--primary)" stroke-width="2" stroke-dasharray="4 3" />
+            <circle cx="22" cy="22" r="11" stroke="var(--secondary)" stroke-width="1.8" />
+            <path d="M22 15.5C20.2 13 16 13.4 16 17.1C16 20.4 22 25.2 22 25.2C22 25.2 28 20.4 28 17.1C28 13.4 23.8 13 22 15.5Z" fill="#E11D48" />
+            <circle cx="22" cy="31" r="2.1" fill="var(--primary)" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title-row">
+            <h1 class="brand-title">Sūtra Circle</h1>
+            <span class="version-pill">v2 OS</span>
+          </div>
+          <p class="brand-subtitle">Keep your people close, in the language of home</p>
+        </div>
+      </div>
+
+      <div class="masthead-actions">
+        <button id="open-palette-btn" class="cmd-trigger-btn" type="button" title="Search your family journal (Ctrl/⌘ + K)">
+          <span>⌕ Search memories…</span>
+          <kbd>⌘K</kbd>
+        </button>
+
+        <button id="theme-toggle-btn" class="theme-toggle-btn" type="button" title="Switch Peach Linen / Evening Lantern theme" aria-label="Toggle theme">
+          <span id="theme-toggle-icon" aria-hidden="true">☾</span>
+          <span id="theme-toggle-label">Evening Lantern</span>
+        </button>
+
+        <div id="api-status-pill" class="status-pill" title="Backend & Sarvam AI status">
+          <span class="status-dot"></span>
+          <span id="api-status-text">Checking Sarvam…</span>
+        </div>
+
+        <button id="open-add-modal-btn" class="btn btn-primary btn-sm" type="button">
+          <span aria-hidden="true">+</span> Add to Circle
+        </button>
+      </div>
+    </header>
+
+    <!-- Circle Pulse Strip -->
+    <section id="circle-pulse" class="pulse-strip" aria-live="polite">
+      <div class="pulse-left">
+        <span class="pulse-heart" aria-hidden="true">♥</span>
+        <div class="pulse-copy">
+          <span class="pulse-eyebrow">Circle Pulse · SQLite WAL + FTS5</span>
+          <p id="pulse-headline" class="pulse-headline">Loading your family rhythm…</p>
+        </div>
+      </div>
+      <div class="pulse-metrics">
+        <div class="metric-chip">
+          <strong id="metric-circle-count">0</strong>
+          <span>in circle</span>
+        </div>
+        <div class="metric-chip metric-chip-rose">
+          <strong id="metric-overdue-count">0</strong>
+          <span>overdue</span>
+        </div>
+        <div class="metric-chip metric-chip-teal">
+          <strong id="metric-minutes-count">0</strong>
+          <span>min / 30d</span>
+        </div>
+        <div class="metric-chip">
+          <strong id="metric-memory-count">0</strong>
+          <span>polaroids</span>
+        </div>
+        <button id="pulse-cta-btn" class="btn btn-warm-ghost btn-sm" type="button">
+          Prep Call →
+        </button>
+      </div>
+    </section>
+
+    <!-- 6 Cozy Scrapbook Workspace Tabs -->
+    <nav class="workspace-tabs" aria-label="Sūtra Circle workspaces">
+      <button type="button" class="ws-tab is-active" data-tab="circle">
+        <span class="ws-tab-icon" aria-hidden="true">◎</span>
+        <span>Your Circle</span>
+        <span id="tab-badge-overdue" class="ws-badge ws-badge-rose" hidden>0</span>
+      </button>
+      <button type="button" class="ws-tab" data-tab="studio">
+        <span class="ws-tab-icon" aria-hidden="true">✉</span>
+        <span>Call Prep &amp; Postcard</span>
+      </button>
+      <button type="button" class="ws-tab" data-tab="memories">
+        <span class="ws-tab-icon" aria-hidden="true">◫</span>
+        <span>Voice Memory Jar</span>
+        <span id="tab-badge-memories" class="ws-badge">0</span>
+      </button>
+      <button type="button" class="ws-tab" data-tab="occasions">
+        <span class="ws-tab-icon" aria-hidden="true">✺</span>
+        <span>Calendar &amp; Wishes</span>
+      </button>
+      <button type="button" class="ws-tab" data-tab="journal">
+        <span class="ws-tab-icon" aria-hidden="true">✦</span>
+        <span>Ask Family Journal</span>
+      </button>
+      <button type="button" class="ws-tab" data-tab="analytics">
+        <span class="ws-tab-icon" aria-hidden="true">▤</span>
+        <span>Warmth Analytics</span>
+      </button>
+    </nav>
+
+    <!-- ================================================================
+         WORKSPACE 1: Your Circle & Cadence Rings (+ Prism Spotlight)
+         ================================================================ -->
+    <section id="view-circle" class="workspace-view is-active" aria-label="Your Circle and Cadence Rings">
+      <div class="circle-workspace-grid">
+        <!-- Left: Cadence Ring Cards -->
+        <aside class="panel panel-circle">
+          <div class="panel-header">
+            <div>
+              <p class="panel-kicker">Cadence Tracker</p>
+              <h2 class="panel-title">Your Circle</h2>
+            </div>
+            <span class="handwritten-badge">who needs a call?</span>
+          </div>
+
+          <div class="circle-filter-row">
+            <button type="button" class="filter-chip is-active" data-circle-filter="all">All</button>
+            <button type="button" class="filter-chip" data-circle-filter="overdue">Overdue</button>
+            <button type="button" class="filter-chip" data-circle-filter="soon">Due Soon</button>
+          </div>
+
+          <div id="circle-list" class="circle-list" role="list"></div>
+
+          <button id="circle-add-bottom-btn" class="dashed-add-btn" type="button">
+            + Add a family member or dear friend
+          </button>
+        </aside>
+
+        <!-- Right: Prism "Who to Call First" Spotlight + Active Contact Detail -->
+        <div class="circle-main-stack">
+          <!-- Sarvam Prism Spotlight Card -->
+          <div class="panel prism-spotlight-card">
+            <div class="prism-header">
+              <div>
+                <p class="panel-kicker">Sarvam Prism · Reach-Out Urgency Advisor</p>
+                <h2 class="panel-title">Who to Call First Today</h2>
+              </div>
+              <button id="refresh-prism-btn" class="btn btn-paper btn-sm" type="button">
+                <span class="btn-spinner btn-spinner-dark" hidden></span>
+                ↻ Refresh Advisor
+              </button>
+            </div>
+            <div id="prism-spotlight-body" class="prism-body">
+              <div class="empty-state">Checking your circle rhythm with Sarvam Prism…</div>
+            </div>
+          </div>
+
+          <!-- Selected Contact Dossier -->
+          <div class="panel contact-dossier-card">
+            <div class="studio-hero">
+              <div class="studio-contact-badge">
+                <div id="dossier-avatar" class="avatar-stamp">A</div>
+                <div>
+                  <div class="studio-name-row">
+                    <h2 id="dossier-name" class="panel-title">Amma</h2>
+                    <span id="dossier-relation-pill" class="soft-pill">Mother</span>
+                    <span id="dossier-lang-pill" class="soft-pill pill-teal">Tamil</span>
+                    <span id="dossier-city-pill" class="soft-pill">Chennai</span>
+                  </div>
+                  <p id="dossier-cadence-note" class="studio-cadence-note">Overdue by 2 days · every 3 days</p>
+                </div>
+              </div>
+
+              <div class="studio-hero-actions">
+                <button id="dossier-prep-btn" class="btn btn-primary btn-sm" type="button">
+                  ✉ Prep Call &amp; Postcard
+                </button>
+                <button id="dossier-log-btn" class="btn btn-teal btn-sm" type="button">
+                  ✓ Log Call
+                </button>
+                <button id="edit-active-btn" class="icon-btn" type="button" title="Edit contact details" aria-label="Edit contact details">
+                  ✎
+                </button>
+              </div>
+            </div>
+
+            <div class="dossier-meta-grid">
+              <div class="dossier-mini-box">
+                <span class="dossier-label">Favourite topics</span>
+                <p id="dossier-fav-topic" class="dossier-value">—</p>
+              </div>
+              <div class="dossier-mini-box">
+                <span class="dossier-label">Last warm note</span>
+                <p id="dossier-last-note" class="dossier-value">—</p>
+              </div>
+              <div class="dossier-mini-box">
+                <span class="dossier-label">Bond stats</span>
+                <p id="dossier-stats" class="dossier-value">—</p>
+              </div>
+            </div>
+
+            <div class="dossier-calls-wrap">
+              <div class="sub-header">
+                <h3>Recent Calls</h3>
+                <button id="dossier-ask-btn" class="tiny-link-btn" type="button">Ask Journal about <span id="dossier-ask-name">Amma</span> →</button>
+              </div>
+              <div id="dossier-calls-list" class="call-timeline"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         WORKSPACE 2: Warm Call Prep & Postcard Studio
+         ================================================================ -->
+    <section id="view-studio" class="workspace-view" hidden aria-label="Warm Call Prep and Postcard Studio">
+      <div class="studio-layout">
+        <div class="panel panel-studio">
+          <div class="studio-hero">
+            <div class="studio-contact-badge">
+              <div id="active-avatar" class="avatar-stamp">A</div>
+              <div>
+                <div class="studio-name-row">
+                  <h2 id="active-name" class="panel-title">Amma</h2>
+                  <span id="active-relation-pill" class="soft-pill">Mother</span>
+                  <span id="active-lang-pill" class="soft-pill pill-teal">Tamil</span>
+                </div>
+                <p id="active-cadence-note" class="studio-cadence-note">Overdue by 2 days · every 3 days</p>
+              </div>
+            </div>
+
+            <div class="studio-hero-actions">
+              <select id="studio-contact-select" class="compact-select" aria-label="Switch active contact"></select>
+              <button id="log-call-btn" class="btn btn-teal btn-sm" type="button">✓ Log Call Today</button>
+            </div>
+          </div>
+
+          <!-- Step 1: Call Prep & Starters (Sarvam 105B) -->
+          <div class="studio-card">
+            <div class="step-header">
+              <div class="step-label">
+                <span class="step-num">1</span>
+                <h3>Warm Call Prep</h3>
+              </div>
+              <span class="model-tag">Sarvam 105B · History-Grounded</span>
+            </div>
+
+            <div class="form-row-2">
+              <label class="field">
+                <span>Language of home</span>
+                <select id="studio-language">
+                  <option value="hi-IN">Hindi (हिन्दी)</option>
+                  <option value="ta-IN">Tamil (தமிழ்)</option>
+                  <option value="te-IN">Telugu (తెలుగు)</option>
+                  <option value="ml-IN">Malayalam (മലയാളം)</option>
+                  <option value="bn-IN">Bengali (বাংলা)</option>
+                  <option value="mr-IN">Marathi (मराठी)</option>
+                  <option value="kn-IN">Kannada (ಕನ್ನಡ)</option>
+                  <option value="gu-IN">Gujarati (ગુજરાતી)</option>
+                  <option value="pa-IN">Punjabi (ਪੰਜਾਬੀ)</option>
+                  <option value="od-IN">Odia (ଓଡ଼ିଆ)</option>
+                </select>
+              </label>
+
+              <label class="field">
+                <span>Occasion / Mood</span>
+                <select id="studio-occasion">
+                  <option value="Just checking in warmly">Just checking in</option>
+                  <option value="Festival or family celebration">Festival / Celebration</option>
+                  <option value="Checking on health and rest">Health &amp; Care</option>
+                  <option value="Sharing good news or milestone">Milestone / Good News</option>
+                  <option value="Missing home and old memories">Missing Home</option>
+                  <option value="Lazy weekend catch-up">Weekend Catch-up</option>
+                </select>
+              </label>
+            </div>
+
+            <label class="field">
+              <span>Last call note &amp; little life details</span>
+              <textarea
+                id="studio-last-topic"
+                rows="2"
+                placeholder="e.g., Her jasmine plant finally bloomed; knee felt stiff after the temple walk."
+              ></textarea>
+            </label>
+
+            <div class="action-row">
+              <button id="generate-starters-btn" class="btn btn-primary" type="button">
+                <span class="btn-spinner" hidden></span>
+                Craft Warm Starters
+              </button>
+              <span class="helper-hint">Grounded in SQLite call logs &amp; Polaroids → click any card to load postcard</span>
+            </div>
+
+            <div id="starters-output" class="starters-output" hidden>
+              <div class="greeting-whisper">
+                <span class="whisper-label">Opening whisper:</span>
+                <p id="starter-greeting-en"></p>
+                <button id="use-greeting-btn" class="tiny-link-btn" type="button">Use in postcard →</button>
+              </div>
+              <div id="starters-list" class="starters-list"></div>
+              <p id="starter-tip" class="reminder-tip"></p>
+            </div>
+          </div>
+
+          <!-- Step 2: Multilingual Voice Postcard (Mayura + Transliterate) -->
+          <div class="studio-card">
+            <div class="step-header">
+              <div class="step-label">
+                <span class="step-num">2</span>
+                <h3>Multilingual Postcard Studio</h3>
+              </div>
+              <span class="model-tag">Mayura v1 · modern-colloquial</span>
+            </div>
+
+            <label class="field">
+              <span>Your affectionate message (English)</span>
+              <textarea
+                id="postcard-input-en"
+                rows="2"
+                placeholder="Write a warm opener or click a starter above…"
+              ></textarea>
+            </label>
+
+            <div class="action-row">
+              <button id="translate-postcard-btn" class="btn btn-teal" type="button">
+                <span class="btn-spinner" hidden></span>
+                <span id="translate-btn-label">Translate to Tamil</span>
+              </button>
+              <label class="inline-gender">
+                <span>Tone voice:</span>
+                <select id="speaker-gender">
+                  <option value="">Natural</option>
+                  <option value="Female">Female</option>
+                  <option value="Male">Male</option>
+                </select>
+              </label>
+              <label class="checkbox-row compact-check">
+                <input id="save-postcard-check" type="checkbox" checked />
+                <span>Archive to scrapbook</span>
+              </label>
+            </div>
+
+            <!-- Vintage Air-Mail Postcard Preview -->
+            <div id="postcard-preview" class="airmail-postcard" hidden>
+              <div class="postcard-inner">
+                <div class="postcard-top">
+                  <div>
+                    <span class="postcard-stamp-text">PAR AVION · WITH LOVE</span>
+                    <div class="postcard-to">
+                      To: <span id="pc-to-name" class="handwritten-lg">Amma</span>
+                    </div>
+                  </div>
+                  <div class="postage-stamp" aria-hidden="true">
+                    <span class="stamp-lang" id="pc-stamp-code">TA</span>
+                    <span class="stamp-heart">♥</span>
+                    <span class="stamp-date" id="pc-stamp-date">25 DEC</span>
+                  </div>
+                </div>
+
+                <div id="pc-native-text" class="postcard-native" dir="auto"></div>
+
+                <div id="pc-roman-box" class="roman-guide-box">
+                  <span class="roman-label">Say it aloud (Roman guide)</span>
+                  <p id="pc-roman-text" class="roman-text"></p>
+                  <p id="pc-roman-note" class="roman-note" hidden></p>
+                </div>
+
+                <div class="postcard-footer">
+                  <button id="copy-whatsapp-btn" class="btn btn-paper btn-sm" type="button">Copy for WhatsApp</button>
+                  <button id="copy-roman-btn" class="btn btn-paper btn-sm" type="button">Copy Roman Guide</button>
+                  <span id="pc-english-echo" class="pc-english-echo"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 3: Spoken Greeting (Bulbul v3 TTS · SQLite Cached) -->
+          <div class="studio-card studio-card-voice">
+            <div class="step-header">
+              <div class="step-label">
+                <span class="step-num">3</span>
+                <h3>Spoken Voice Postcard</h3>
+              </div>
+              <span class="model-tag">Bulbul v3 · SQLite Audio Cache</span>
+            </div>
+
+            <div id="speaker-chips" class="speaker-chips" role="radiogroup" aria-label="Choose Bulbul voice">
+              <button type="button" class="speaker-chip is-selected" data-speaker="priya"><strong>Priya</strong><span>Warm</span></button>
+              <button type="button" class="speaker-chip" data-speaker="roopa"><strong>Roopa</strong><span>Gentle</span></button>
+              <button type="button" class="speaker-chip" data-speaker="shubh"><strong>Shubh</strong><span>Calm</span></button>
+              <button type="button" class="speaker-chip" data-speaker="anand"><strong>Anand</strong><span>Clear</span></button>
+              <button type="button" class="speaker-chip" data-speaker="kavitha"><strong>Kavitha</strong><span>Soft</span></button>
+            </div>
+
+            <div class="action-row">
+              <button id="speak-btn" class="btn btn-primary" type="button">
+                <span class="btn-spinner" hidden></span>
+                Hear Pronunciation
+              </button>
+              <label class="pace-control">
+                <span>Pace</span>
+                <input id="speak-pace" type="range" min="0.75" max="1.15" step="0.05" value="0.95" />
+                <span id="speak-pace-val">0.95×</span>
+              </label>
+              <span id="audio-cache-badge" class="cache-pill" hidden>SQLite Cache Hit</span>
+            </div>
+
+            <div id="voice-player-card" class="voice-player-card" hidden>
+              <button id="audio-play-btn" class="play-circle" type="button" aria-label="Play voice postcard">▶</button>
+              <div class="player-body">
+                <div class="player-meta">
+                  <strong id="player-title">Voice Postcard · Priya</strong>
+                  <span id="player-time">0:00 / 0:00</span>
+                </div>
+                <div class="waveform-bars" id="waveform-bars" aria-hidden="true"></div>
+                <input id="audio-scrubber" class="audio-scrubber" type="range" min="0" max="100" value="0" aria-label="Playback position" />
+              </div>
+              <button id="download-audio-btn" class="btn btn-paper btn-sm" type="button">↓ .wav</button>
+              <audio id="postcard-audio" preload="metadata"></audio>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Saved Postcards Archive -->
+        <aside class="panel panel-archive">
+          <div class="panel-header">
+            <div>
+              <p class="panel-kicker">Saved Scrapbook</p>
+              <h2 class="panel-title">Postcard Archive</h2>
+            </div>
+            <span id="archive-count-pill" class="jar-pill">0 saved</span>
+          </div>
+          <p class="panel-lead">Click any saved postcard to reload it into the studio or hear it again via Bulbul v3.</p>
+          <div id="postcard-archive-list" class="archive-list"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         WORKSPACE 3: Voice Memory Jar (Polaroid Wall)
+         ================================================================ -->
+    <section id="view-memories" class="workspace-view" hidden aria-label="Voice Memory Jar Polaroid Wall">
+      <div class="memories-layout">
+        <aside class="panel panel-jar">
+          <div class="panel-header">
+            <div>
+              <p class="panel-kicker">Saaras v4 · mode=translate</p>
+              <h2 class="panel-title">Capture a Voice Note</h2>
+            </div>
+            <span id="rec-timer" class="rec-timer" hidden>● 00:00</span>
+          </div>
+
+          <div class="capture-box">
+            <label class="field">
+              <span>Who is this memory from?</span>
+              <select id="voice-contact-select"></select>
+            </label>
+
+            <div class="capture-controls">
+              <button id="record-btn" class="btn btn-rose btn-sm" type="button">
+                <span class="mic-dot" aria-hidden="true"></span>
+                Record Voice
+              </button>
+              <label class="btn btn-paper btn-sm upload-label">
+                Upload Audio
+                <input id="audio-file-input" type="file" accept="audio/*,.wav,.mp3,.m4a,.ogg,.opus,.webm,.flac,.aac" hidden />
+              </label>
+            </div>
+
+            <div id="audio-dropzone" class="dropzone" tabindex="0" role="button" aria-label="Drop an audio file here">
+              <p id="selected-audio-label">Drop a family voice note here (.wav, .mp3, .m4a, .webm)</p>
+            </div>
+
+            <div class="capture-footer">
+              <select id="voice-source-hint" class="compact-select" aria-label="Spoken language hint">
+                <option value="unknown">Auto-detect language</option>
+                <option value="hi-IN">Hindi</option>
+                <option value="ta-IN">Tamil</option>
+                <option value="te-IN">Telugu</option>
+                <option value="ml-IN">Malayalam</option>
+                <option value="bn-IN">Bengali</option>
+                <option value="mr-IN">Marathi</option>
+                <option value="kn-IN">Kannada</option>
+                <option value="gu-IN">Gujarati</option>
+                <option value="pa-IN">Punjabi</option>
+                <option value="od-IN">Odia</option>
+              </select>
+              <button id="transcribe-btn" class="btn btn-teal btn-sm" type="button" disabled>
+                <span class="btn-spinner" hidden></span>
+                Save Polaroid
+              </button>
+            </div>
+          </div>
+
+          <div class="capture-box manual-mem-box">
+            <p class="handwritten-label">Or pin a quick written Polaroid</p>
+            <input id="manual-mem-title" type="text" placeholder="Short Polaroid title…" maxlength="100" />
+            <textarea id="manual-mem-recap" rows="2" placeholder="A lovely detail you want to remember…" maxlength="500"></textarea>
+            <input id="manual-mem-followup" type="text" placeholder="Gentle follow-up for next call…" maxlength="240" />
+            <button id="save-manual-mem-btn" class="btn btn-primary btn-sm" type="button">Pin Keepsake</button>
+          </div>
+        </aside>
+
+        <div class="panel panel-wall">
+          <div class="panel-header">
+            <div>
+              <p class="panel-kicker">SQLite Persisted Keepsakes</p>
+              <h2 class="panel-title">Polaroid Memory Wall</h2>
+            </div>
+            <span id="jar-count-pill" class="jar-pill">0 polaroids</span>
+          </div>
+
+          <div class="wall-toolbar">
+            <div class="jar-filter-bar">
+              <button id="filter-all-btn" class="filter-chip is-active" type="button">All Memories</button>
+              <button id="filter-active-btn" class="filter-chip" type="button">Only <span id="filter-contact-name">Amma</span></button>
+            </div>
+            <input id="memory-search-input" class="inline-search" type="search" placeholder="Filter polaroids…" />
+          </div>
+
+          <div id="memory-wall" class="memory-wall-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         WORKSPACE 4: Festival & Birthday Calendar
+         ================================================================ -->
+    <section id="view-occasions" class="workspace-view" hidden aria-label="Festival and Birthday Calendar">
+      <div class="occasions-layout">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <p class="panel-kicker">Never Miss a Moment</p>
+              <h2 class="panel-title">Festivals, Birthdays &amp; Check-Ins</h2>
+            </div>
+            <button id="open-occasion-modal-btn" class="btn btn-primary btn-sm" type="button">+ Add Milestone</button>
+          </div>
+          <p class="panel-lead">Tap <strong>Compose Wish</strong> on any milestone to draft a heartfelt wish in English, translate it with Mayura v1, and hear it spoken with Bulbul v3.</p>
+          <div id="occasions-list" class="occasions-grid"></div>
+        </div>
+
+        <aside class="panel wish-preview-panel">
+          <div class="panel-header">
+            <div>
+              <p class="panel-kicker">Sarvam 105B + Mayura v1</p>
+              <h2 class="panel-title">Wish Postcard Preview</h2>
+            </div>
+          </div>
+          <div id="wish-preview-body" class="wish-preview-body">
+            <div class="empty-state">Pick any upcoming birthday, festival, or health check-in and click <strong>Compose Wish</strong> to craft a translated keepsake.</div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         WORKSPACE 5: Ask Family Journal (FTS5 RAG)
+         ================================================================ -->
+    <section id="view-journal" class="workspace-view" hidden aria-label="Ask Your Family Journal">
+      <div class="panel journal-panel">
+        <div class="panel-header">
+          <div>
+            <p class="panel-kicker">SQLite FTS5 BM25 RAG · Sarvam 105B</p>
+            <h2 class="panel-title">Ask Your Family Journal</h2>
+          </div>
+          <span class="handwritten-badge">private memory keeper</span>
+        </div>
+
+        <p class="panel-lead">
+          Ask anything across your contacts, 45+ days of call logs, saved postcards, Polaroids, and upcoming occasions. Answers include clickable source citations.
+        </p>
+
+        <div class="journal-prompt-chips">
+          <button type="button" class="prompt-chip" data-q="When did Dadi last mention her knees?">When did Dadi last mention her knees?</button>
+          <button type="button" class="prompt-chip" data-q="What should I ask Baba on our next call?">What should I ask Baba next?</button>
+          <button type="button" class="prompt-chip" data-q="Summarize Amma's recent updates and jasmine balcony news">Amma's recent updates</button>
+          <button type="button" class="prompt-chip" data-q="What hobbies are Vikram and Priya excited about right now?">Vikram &amp; Priya's hobbies</button>
+        </div>
+
+        <form id="journal-form" class="journal-form">
+          <input
+            id="journal-input"
+            type="text"
+            placeholder="e.g., What did Priya make in pottery class, or when is Amma's birthday?"
+            required
+          />
+          <select id="journal-scope-select" class="compact-select" aria-label="Scope question to one person">
+            <option value="">Whole Circle</option>
+          </select>
+          <button id="journal-submit-btn" class="btn btn-primary" type="submit">
+            <span class="btn-spinner" hidden></span>
+            Ask Journal
+          </button>
+        </form>
+
+        <div id="journal-results" class="journal-results">
+          <div class="empty-state">Ask a question above to search your family memories with inline citations.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         WORKSPACE 6: Connection Warmth Analytics
+         ================================================================ -->
+    <section id="view-analytics" class="workspace-view" hidden aria-label="Connection Warmth Analytics">
+      <div class="analytics-header-bar">
+        <div>
+          <p class="panel-kicker">SQLite Telemetry &amp; Portable Exports</p>
+          <h2 class="panel-title">Connection Warmth Analytics</h2>
+        </div>
+        <div class="export-actions">
+          <a class="btn btn-paper btn-sm" href="/api/export/markdown" download="sutra-circle-scrapbook.md">↓ Scrapbook (.md)</a>
+          <a class="btn btn-teal btn-sm" href="/api/export/csv" download="sutra-circle-call-history.csv">↓ Call History (.csv)</a>
+        </div>
+      </div>
+
+      <div id="analytics-kpis" class="kpi-grid"></div>
+
+      <div class="analytics-grid">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <p class="panel-kicker">16-Week Rhythm</p>
+              <h3 class="panel-title">Call Cadence Heatmap</h3>
+            </div>
+            <div class="heatmap-legend">
+              <span>Quiet</span>
+              <i class="hm-cell hm-l0"></i>
+              <i class="hm-cell hm-l1"></i>
+              <i class="hm-cell hm-l2"></i>
+              <i class="hm-cell hm-l3"></i>
+              <span>Warm</span>
+            </div>
+          </div>
+          <div id="cadence-heatmap" class="heatmap-wrap"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <p class="panel-kicker">Time Together</p>
+              <h3 class="panel-title">Minutes With Family</h3>
+            </div>
+          </div>
+          <div id="minutes-bar-chart" class="svg-chart-wrap"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <p class="panel-kicker">Circle Harmony</p>
+              <h3 class="panel-title">Relationship Balance</h3>
+            </div>
+          </div>
+          <div id="balance-ring-chart" class="balance-wrap"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <p class="panel-kicker">Emotional Tone</p>
+              <h3 class="panel-title">Call Moods &amp; Cache</h3>
+            </div>
+          </div>
+          <div id="mood-summary" class="mood-summary"></div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="app-footer">
+      <span>Built with warmth for <strong>Resolution 06 · Call Family More</strong> · Sūtra Circle v2</span>
+      <span>Powered by Sarvam AI — 105B · Prism · Mayura v1 · Bulbul v3 (Cached) · Saaras v4</span>
+    </footer>
+  </div>
+
+  <!-- ⌘K Command Palette Modal -->
+  <div id="palette-modal" class="modal-backdrop" hidden>
+    <div class="modal-card palette-card" role="dialog" aria-modal="true" aria-label="Command palette and search">
+      <div class="palette-input-row">
+        <span aria-hidden="true">⌕</span>
+        <input id="palette-input" type="text" placeholder="Search contacts, calls, postcards, Polaroids, or jump to a tab…" autocomplete="off" />
+        <kbd>ESC</kbd>
+      </div>
+      <div id="palette-results" class="palette-results"></div>
+    </div>
+  </div>
+
+  <!-- Add / Edit Contact Modal -->
+  <div id="contact-modal" class="modal-backdrop" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="contact-modal-title">
+      <div class="modal-header">
+        <h3 id="contact-modal-title">Add to Your Circle</h3>
+        <button id="close-contact-modal" class="icon-btn" type="button" aria-label="Close">×</button>
+      </div>
+      <form id="contact-form" class="modal-form">
+        <input type="hidden" id="cf-id" />
+        <div class="form-row-2">
+          <label class="field">
+            <span>Name *</span>
+            <input id="cf-name" type="text" required maxlength="60" placeholder="e.g., Nani, Chachu, Meera" />
+          </label>
+          <label class="field">
+            <span>Relation</span>
+            <input id="cf-relation" type="text" maxlength="50" placeholder="e.g., Grandmother, Cousin" />
+          </label>
+        </div>
+        <div class="form-row-2">
+          <label class="field">
+            <span>Native Language</span>
+            <select id="cf-language">
+              <option value="hi-IN">Hindi</option>
+              <option value="ta-IN">Tamil</option>
+              <option value="te-IN">Telugu</option>
+              <option value="ml-IN">Malayalam</option>
+              <option value="bn-IN">Bengali</option>
+              <option value="mr-IN">Marathi</option>
+              <option value="kn-IN">Kannada</option>
+              <option value="gu-IN">Gujarati</option>
+              <option value="pa-IN">Punjabi</option>
+              <option value="od-IN">Odia</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Call every (days)</span>
+            <input id="cf-cadence" type="number" min="1" max="90" value="7" required />
+          </label>
+        </div>
+        <div class="form-row-2">
+          <label class="field">
+            <span>City</span>
+            <input id="cf-city" type="text" maxlength="60" placeholder="e.g., Chennai, Pune" />
+          </label>
+          <label class="field">
+            <span>Birthday (MM-DD)</span>
+            <input id="cf-birthday" type="text" maxlength="5" placeholder="e.g., 04-12" />
+          </label>
+        </div>
+        <div class="form-row-2">
+          <label class="field">
+            <span>Last called date</span>
+            <input id="cf-last-called" type="date" required />
+          </label>
+          <label class="field">
+            <span>Preferred voice</span>
+            <select id="cf-speaker">
+              <option value="priya">Priya (Warm)</option>
+              <option value="roopa">Roopa (Gentle)</option>
+              <option value="shubh">Shubh (Calm)</option>
+              <option value="anand">Anand (Clear)</option>
+              <option value="kavitha">Kavitha (Soft)</option>
+            </select>
+          </label>
+        </div>
+        <label class="field">
+          <span>Favourite topics</span>
+          <input id="cf-topic" type="text" maxlength="200" placeholder="e.g., Balcony gardening, old Hindi songs, cricket" />
+        </label>
+        <label class="field">
+          <span>Last call note</span>
+          <textarea id="cf-note" rows="2" maxlength="400" placeholder="Something warm to remember for next time…"></textarea>
+        </label>
+        <div class="modal-actions">
+          <button id="cf-delete-btn" class="btn btn-danger-ghost btn-sm" type="button" hidden>Remove</button>
+          <div class="modal-actions-right">
+            <button id="cf-cancel-btn" class="btn btn-paper btn-sm" type="button">Cancel</button>
+            <button type="submit" class="btn btn-primary btn-sm">Save to Circle</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Log Call Mini-Modal -->
+  <div id="log-modal" class="modal-backdrop" hidden>
+    <div class="modal-card modal-card-sm" role="dialog" aria-modal="true" aria-labelledby="log-modal-title">
+      <div class="modal-header">
+        <h3 id="log-modal-title">Log a Call</h3>
+        <button id="close-log-modal" class="icon-btn" type="button" aria-label="Close">×</button>
+      </div>
+      <form id="log-form" class="modal-form">
+        <input type="hidden" id="lf-contact-id" />
+        <p class="modal-subtitle">
+          How was your chat with <strong id="lf-contact-name">Amma</strong>?
+        </p>
+        <div class="form-row-2">
+          <label class="field">
+            <span>Duration (min)</span>
+            <input id="lf-duration" type="number" min="1" max="240" value="15" required />
+          </label>
+          <label class="field">
+            <span>Mood</span>
+            <select id="lf-mood">
+              <option value="Warm">Warm</option>
+              <option value="Joyful">Joyful</option>
+              <option value="Nostalgic">Nostalgic</option>
+              <option value="Gentle">Gentle</option>
+              <option value="Playful">Playful</option>
+              <option value="Thoughtful">Thoughtful</option>
+            </select>
+          </label>
+        </div>
+        <label class="field">
+          <span>Short memory note</span>
+          <textarea id="lf-note" rows="3" maxlength="500" placeholder="e.g., She laughed telling me how the neighbour's cat slept on her newspaper."></textarea>
+        </label>
+        <label class="checkbox-row">
+          <input id="lf-pin-polaroid" type="checkbox" checked />
+          <span>Also pin this call as a Polaroid in the Voice Memory Jar</span>
+        </label>
+        <div class="modal-actions-right">
+          <button id="lf-cancel-btn" class="btn btn-paper btn-sm" type="button">Cancel</button>
+          <button type="submit" class="btn btn-teal btn-sm">Save &amp; Reset Ring</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Occasion Modal -->
+  <div id="occasion-modal" class="modal-backdrop" hidden>
+    <div class="modal-card modal-card-sm" role="dialog" aria-modal="true" aria-labelledby="occ-modal-title">
+      <div class="modal-header">
+        <h3 id="occ-modal-title">Add Family Milestone</h3>
+        <button id="close-occasion-modal" class="icon-btn" type="button" aria-label="Close">×</button>
+      </div>
+      <form id="occasion-form" class="modal-form">
+        <label class="field">
+          <span>Title *</span>
+          <input id="of-title" type="text" required maxlength="100" placeholder="e.g., Dadi's Birthday, Diwali Call" />
+        </label>
+        <div class="form-row-2">
+          <label class="field">
+            <span>Date (MM-DD) *</span>
+            <input id="of-date-md" type="text" required pattern="\d{2}-\d{2}" maxlength="5" placeholder="05-14" />
+          </label>
+          <label class="field">
+            <span>Kind</span>
+            <select id="of-kind">
+              <option value="birthday">Birthday</option>
+              <option value="festival">Festival</option>
+              <option value="anniversary">Anniversary</option>
+              <option value="health">Health Check-in</option>
+            </select>
+          </label>
+        </div>
+        <label class="field">
+          <span>For whom?</span>
+          <select id="of-contact"></select>
+        </label>
+        <label class="field">
+          <span>Reminder note</span>
+          <textarea id="of-note" rows="2" maxlength="300" placeholder="e.g., Send a Tamil voice postcard early morning."></textarea>
+        </label>
+        <div class="modal-actions-right">
+          <button id="of-cancel-btn" class="btn btn-paper btn-sm" type="button">Cancel</button>
+          <button type="submit" class="btn btn-primary btn-sm">Save Milestone</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script src="/static/app.js"></script>
+  <script src="/static/studio.js"></script>
+  <script src="/static/radio-fx.js"></script>
+</body>
+</html>
