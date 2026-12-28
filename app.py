@@ -1262,7 +1262,10 @@ def export_calls_csv() -> PlainTextResponse:
 # Static files & root conveniences
 # ---------------------------------------------------------------------------
 if STATIC_DIR.exists():
-    app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
+    from invention import router as invention_router
+app.include_router(invention_router)
+
+app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
 
 @app.get("/")
